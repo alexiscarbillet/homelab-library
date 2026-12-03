@@ -7,7 +7,7 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Form\Type\Security\UserType;
 use App\Repository\UserRepository;
-use App\Service\DefaultInventoryCollections;
+use App\Service\DefaultLibraryCollections;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -43,7 +43,7 @@ class SecurityController extends AbstractController
         SessionInterface $session,
         UserRepository $userRepository,
         ManagerRegistry $managerRegistry,
-        DefaultInventoryCollections $defaultInventoryCollections
+        DefaultLibraryCollections $defaultLibraryCollections
     ): Response {
         if (0 < $userRepository->count([])) {
             return $this->redirectToRoute('app_homepage');
@@ -59,7 +59,7 @@ class SecurityController extends AbstractController
                 ->addRole('ROLE_ADMIN')
             ;
             $managerRegistry->getManager()->persist($user);
-            $defaultInventoryCollections->createFor($user);
+            $defaultLibraryCollections->createFor($user);
             $managerRegistry->getManager()->flush();
 
             $token = new UsernamePasswordToken($user, 'main', $user->getRoles());
@@ -81,7 +81,7 @@ class SecurityController extends AbstractController
         SessionInterface $session,
         UserRepository $userRepository,
         ManagerRegistry $managerRegistry,
-        DefaultInventoryCollections $defaultInventoryCollections
+        DefaultLibraryCollections $defaultLibraryCollections
     ): Response {
         $user = new User();
         $form = $this->createForm(UserType::class, $user);
@@ -93,7 +93,7 @@ class SecurityController extends AbstractController
                 ->addRole('ROLE_USER')
             ;
             $managerRegistry->getManager()->persist($user);
-            $defaultInventoryCollections->createFor($user);
+            $defaultLibraryCollections->createFor($user);
             $managerRegistry->getManager()->flush();
 
             $token = new UsernamePasswordToken($user, 'main', $user->getRoles());

@@ -62,7 +62,7 @@ class FirstConnectionTest extends AppTestCase
         ;
 
         $this->assertSame(
-            ['Books', 'PSP Games', 'Trading Cards', 'Wii Games'],
+            ['DS Games', 'Ebooks', 'GBA Games', 'GameCube Games', 'Nintendo Switch Games', 'PSP Games', 'Wii Games'],
             array_map(static fn($collection): ?string => $collection->getTitle(), $collections)
         );
     }

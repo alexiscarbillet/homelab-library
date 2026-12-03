@@ -1,12 +1,13 @@
-# homelab-inventory
+# homelab-library
 
-A private, self-hosted catalog for household collections. Items support images,
-descriptions, custom metadata, categories, and tags.
+A private, self-hosted catalog for digital media. Collections are organized
+around eBooks and video game platforms; items support images, descriptions,
+custom metadata, categories, and tags.
 
 ## Features
 
-- Start with Books, Wii Games, PSP Games, and Trading Cards collection views; add
-  more categories as needed.
+- Start with eBooks, Wii, PSP, GameCube, DS, GBA, and Nintendo Switch collection
+  views; add more digital-media categories as needed.
 - Open **Items** for the complete catalog, or browse a category collection.
 - Add item photos, descriptive details, and custom metadata.
 - Filter and search items by collection and tag.
@@ -17,11 +18,11 @@ descriptions, custom metadata, categories, and tags.
 1. Copy `.env.example` to `.env` and replace all three `replace-with-*` values
    with unique secrets.
 2. Start the app and PostgreSQL with `docker compose up --build -d`.
-3. Open `http://localhost:8081` and create the first account.
+3. Open `http://localhost:8082` and create the first account.
 
-Uploads and the database use named volumes. The `/metrics` endpoint is public
-for Prometheus scraping; restrict it to your trusted network at the reverse
-proxy or firewall.
+The library has its own database and named volumes, separate from
+homelab-inventory. The `/metrics` endpoint is public for Prometheus scraping;
+restrict it to your trusted network at the reverse proxy or firewall.
 
 ## Upstream
 

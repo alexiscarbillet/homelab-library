@@ -1,19 +1,19 @@
 #This docker-compose file is provided for dev purposes
 services:
-    inventory:
-        container_name: homelab-inventory
+    library:
+        container_name: homelab-library
         build:
             dockerfile: Dockerfile.dev
         restart: always
         ports:
-            - 81:80
+            - 82:80
         environment:
             - APP_ENV=dev
             - APP_DEBUG=1
             - APP_SECRET=changeMe
             - JWT_PASSPHRASE=changeMe
             - DB_DRIVER=pdo_pgsql
-            - DB_NAME=homelab_inventory
+            - DB_NAME=homelab_library
             - DB_HOST=postgresql
             - DB_PORT=5432
             - DB_USER=postgres
@@ -25,24 +25,24 @@ services:
             - mysql
             - postgresql
         volumes:
-            - "./docker/volumes/homelab-inventory/public/uploads:/app/public/public/uploads"
+            - "./docker/volumes/homelab-library/public/uploads:/app/public/public/uploads"
             - ./:/app/public
 
     postgresql:
-        container_name: homelab-inventory-postgresql
+        container_name: homelab-library-postgresql
         image: postgres:18
         environment:
-            - POSTGRES_DB=homelab_inventory
+            - POSTGRES_DB=homelab_library
             - POSTGRES_USER=postgres
             - POSTGRES_PASSWORD=password
         volumes:
-            - "./docker/volumes/postgresql:/var/lib/postgresql"
+            - "./docker/volumes/homelab-library/postgresql:/var/lib/postgresql"
 
     mysql:
-        container_name: homelab-inventory-mysql
+        container_name: homelab-library-mysql
         image: mysql:latest
         environment:
-            - MYSQL_DATABASE=homelab_inventory
+            - MYSQL_DATABASE=homelab_library
             - MYSQL_ROOT_PASSWORD=password
         volumes:
-            - "./docker/volumes/mysql:/var/lib/mysql"
+            - "./docker/volumes/homelab-library/mysql:/var/lib/mysql"

@@ -17,7 +17,7 @@ use App\Repository\TagRepository;
 use App\Repository\UserRepository;
 use App\Repository\WishlistRepository;
 use App\Repository\WishRepository;
-use App\Service\DefaultInventoryCollections;
+use App\Service\DefaultLibraryCollections;
 use Doctrine\Common\Collections\Order;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\Request;
@@ -42,7 +42,7 @@ class UserController extends AbstractController
         Request $request,
         TranslatorInterface $translator,
         ManagerRegistry $managerRegistry,
-        DefaultInventoryCollections $defaultInventoryCollections
+        DefaultLibraryCollections $defaultLibraryCollections
     ): Response {
         $user = new User();
         $form = $this->createForm(UserType::class, $user);
@@ -50,7 +50,7 @@ class UserController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $managerRegistry->getManager()->persist($user);
-            $defaultInventoryCollections->createFor($user);
+            $defaultLibraryCollections->createFor($user);
             $managerRegistry->getManager()->flush();
             $this->addFlash('notice', $translator->trans('message.user_added', ['user' => $user->getUsername()]));
 

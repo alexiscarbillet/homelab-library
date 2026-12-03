@@ -1,46 +1,46 @@
 services:
-  inventory:
-    container_name: homelab-inventory
+  library:
+    container_name: homelab-library
     build:
       context: .
       dockerfile: Dockerfile
     restart: unless-stopped
     ports:
-      - "${INVENTORY_HTTP_PORT:-8081}:80"
+      - "${LIBRARY_HTTP_PORT:-8082}:80"
     environment:
       APP_ENV: prod
       APP_DEBUG: "0"
       APP_SECRET: "${APP_SECRET:?Set APP_SECRET in .env}"
       JWT_PASSPHRASE: "${JWT_PASSPHRASE:?Set JWT_PASSPHRASE in .env}"
       DB_DRIVER: pdo_pgsql
-      DB_NAME: homelab_inventory
+      DB_NAME: homelab_library
       DB_HOST: database
       DB_PORT: "5432"
-      DB_USER: homelab_inventory
+      DB_USER: homelab_library
       DB_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD in .env}"
       DB_VERSION: "18"
     volumes:
-      - inventory_uploads:/uploads
+      - library_uploads:/uploads
     depends_on:
       database:
         condition: service_healthy
 
   database:
     image: postgres:18
-    container_name: homelab-inventory-database
+    container_name: homelab-library-database
     restart: unless-stopped
     environment:
-      POSTGRES_DB: homelab_inventory
-      POSTGRES_USER: homelab_inventory
+      POSTGRES_DB: homelab_library
+      POSTGRES_USER: homelab_library
       POSTGRES_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD in .env}"
     volumes:
-      - inventory_database:/var/lib/postgresql
+      - library_database:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U homelab_inventory -d homelab_inventory"]
+      test: ["CMD-SHELL", "pg_isready -U homelab_library -d homelab_library"]
       interval: 10s
       timeout: 5s
       retries: 5
 
 volumes:
-  inventory_uploads:
-  inventory_database:
+  library_uploads:
+  library_database:
