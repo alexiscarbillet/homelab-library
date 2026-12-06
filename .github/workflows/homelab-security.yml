@@ -25,7 +25,7 @@ jobs:
   security:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Semgrep (own code - injection, XSS, path traversal, unsafe APIs)
@@ -41,5 +41,5 @@ jobs:
         env:
           ZIZMOR_IMAGE: ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
         run: |
-          docker run --rm -v "$PWD:/src" -w /src "$ZIZMOR_IMAGE" --offline --format github .github/workflows \
+          docker run --rm -v "$PWD:/src" -w /src "$ZIZMOR_IMAGE" --config .github/zizmor.yml --offline --format github .github/workflows \
             || echo "::warning title=zizmor::findings above (report-only)"
