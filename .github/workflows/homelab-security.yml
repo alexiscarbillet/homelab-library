@@ -1,0 +1,45 @@
+# Homelab additions to an upstream fork. This file does not exist upstream, so merging upstream
+# never conflicts with it; the upstream workflows are left as they are.
+#   Semgrep: our copy of the code (injection, XSS, unsafe APIs), report-only for a first week:
+#            then add --error.
+#   zizmor:  all workflows, upstream's included (read its findings before enabling a workflow).
+# Images pinned by digest; Dependabot does not update them (bump tag + digest by hand).
+name: homelab-security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "25 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: homelab-security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Semgrep (own code - injection, XSS, path traversal, unsafe APIs)
+        env:
+          SEMGREP_IMAGE: semgrep/semgrep:1.188.0@sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src "$SEMGREP_IMAGE" semgrep scan --metrics=off \
+            --disable-version-check --exclude dist --exclude node_modules --exclude vendor --exclude public/build \
+            --config p/php --config p/javascript --config p/owasp-top-ten \
+            --config p/sql-injection --config p/xss | tee semgrep.txt
+          { echo '## Semgrep'; echo '```'; cat semgrep.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: zizmor (all workflows, upstream ones included)
+        env:
+          ZIZMOR_IMAGE: ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src "$ZIZMOR_IMAGE" --offline --format github .github/workflows \
+            || echo "::warning title=zizmor::findings above (report-only)"
