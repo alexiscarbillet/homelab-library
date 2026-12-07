@@ -46,3 +46,13 @@
 		php_server
 	}
 }
+
+# Metrics for vmagent, on their own port so they never go through Traefik. With certificate
+# sign-in on (IDENTITY_REQUIRED), /metrics answers only here (CertificateAuthenticator).
+:{$METRICS_PORT:9464} {
+	root * public/
+	rewrite * /metrics
+	php_server {
+		env HOMELAB_METRICS_LISTENER 1
+	}
+}

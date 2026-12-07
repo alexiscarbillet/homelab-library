@@ -6,6 +6,7 @@ namespace App\Security;
 
 use App\Entity\User;
 use App\Repository\UserRepository;
+use App\Security\Identity\IdentityMode;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,8 +26,18 @@ class UsernameOrEmailPasswordAuthenticator extends AbstractLoginFormAuthenticato
 {
     public function __construct(
         private readonly UserRepository $userRepository,
-        private readonly RouterInterface $router
+        private readonly RouterInterface $router,
+        private readonly IdentityMode $identityMode
     ) {
+    }
+
+    /**
+     * No password sign-in while people sign in with their lab certificate.
+     */
+    #[\Override]
+    public function supports(Request $request): bool
+    {
+        return !$this->identityMode->isEnabled() && parent::supports($request);
     }
 
     #[\Override]

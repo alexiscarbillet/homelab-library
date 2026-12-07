@@ -26,6 +26,9 @@ security:
         success_handler: lexik_jwt_authentication.handler.authentication_success
         failure_handler: lexik_jwt_authentication.handler.authentication_failure
       jwt: ~
+      # Lab certificate sign-in (App\Security\Identity\IdentityMode); inactive unless enabled.
+      custom_authenticators:
+        - App\Security\Identity\CertificateAuthenticator
     main:
       pattern: ^/
       remember_me:
@@ -35,7 +38,9 @@ security:
       logout:
         path: app_security_logout
       custom_authenticators:
+        - App\Security\Identity\CertificateAuthenticator
         - App\Security\UsernameOrEmailPasswordAuthenticator
+      entry_point: App\Security\UsernameOrEmailPasswordAuthenticator
 
   access_control:
     - { path: ^/user, role: PUBLIC_ACCESS }
@@ -47,6 +52,7 @@ security:
     - { path: ^/api/authentication_token, roles: PUBLIC_ACCESS }
     - { path: ^/api/metrics, roles: ROLE_ADMIN }
     - { path: ^/metrics$, roles: PUBLIC_ACCESS }
+    - { path: ^/healthz$, roles: PUBLIC_ACCESS }
     - { path: ^/$, role: PUBLIC_ACCESS }
     - { path: ^/, role: ROLE_USER }
 
