@@ -30,5 +30,8 @@
     "intl-messageformat": "12.2.1",
     "ts-select2": "0.2.5"
   },
-  "packageManager": "yarn@4.15.0"
+  "packageManager": "yarn@4.15.0",
+  "resolutions": {
+    "tar": "8.1.3"
+  }
 }
