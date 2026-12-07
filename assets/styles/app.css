@@ -5,3 +5,21 @@
 
 @import './select2.css';
 @import './main.css';
+/*
+ * Lab certificate sign-in: members only read the library (body.read-only, see
+ * ReadOnlyIdentityListener). Hide what would lead to a refused change; the server
+ * refuses it anyway, this only keeps the pages tidy.
+ */
+body.read-only a[href$="/add"],
+body.read-only a[href*="/add?"],
+body.read-only a[href$="/edit"],
+body.read-only a[href*="/edit?"],
+body.read-only a[href$="/import"],
+body.read-only a[href$="/loan"],
+body.read-only a[href$="/returned"],
+body.read-only a[href$="/profile"],
+body.read-only a[href$="/settings"],
+body.read-only a[href="#modal-delete"],
+body.read-only a[href^="/scrapers"] {
+    display: none !important;
+}
