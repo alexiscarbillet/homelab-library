@@ -361,17 +361,17 @@ __metadata:
     bazinga-translator: "npm:8.0.0"
     croppie: "npm:2.6.5"
     echarts: "npm:6.1.0"
-    hotkeys-js: "npm:^4.1.4"
+    hotkeys-js: "npm:4.1.4"
     intl-messageformat: "npm:12.2.1"
     sortablejs: "npm:1.15.7"
     stimulus-lightbox: "npm:3.2.0"
     stimulus-use: "npm:0.53.1"
-    ts-select2: "npm:^0.2.5"
+    ts-select2: "npm:0.2.5"
     vite: "npm:8.4.0"
   languageName: unknown
   linkType: soft
 
-"hotkeys-js@npm:^4.1.4":
+"hotkeys-js@npm:4.1.4":
   version: 4.1.4
   resolution: "hotkeys-js@npm:4.1.4"
   checksum: 10/0e75560c46cdcca8fd7ec8bd799b2223e81e26d3395405698d33b5d87996cb2b5ea99c5ea96b788ef5875512db0db24c4049b11fcb9179765462f56b23ba7fea
@@ -769,7 +769,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ts-select2@npm:^0.2.5":
+"ts-select2@npm:0.2.5":
   version: 0.2.5
   resolution: "ts-select2@npm:0.2.5"
   checksum: 10/098eb57b6b7c56b0219226ded2fd8698e12db56b2464e3017dac27afd3015a401eebc92a7a1fd541279f29aa64192c17b2d7fbdcdc1c49f59f8f3872524613a5
