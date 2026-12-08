@@ -17,13 +17,14 @@ RUN set -eux ; \
     addgroup --gid "$PGID" "$USER" ; \
     adduser --gecos '' --no-create-home --disabled-password --uid "$PUID" --gid "$PGID" "$USER" ; \
     # Install packages \
+    # No chromium (nor the libnss3/nss-plugin-pem it needs): it was ~3,000 of the \
+    # image's Trivy findings. Without it ScrapingBrowser::isAvailable() is false and \
+    # HtmlScraper fetches with the HTTP client (same private-network block), so \
+    # scrapers no longer render JavaScript. Dockerfile.dev keeps it for the browser tests. \
     apt-get update -qq ; \
     apt-get install -qqy --no-install-recommends \
-    chromium \
     curl \
     gnupg2 \
-    libnss3 \
-    nss-plugin-pem \
     ca-certificates \
     git \
     unzip \
