@@ -57,8 +57,9 @@ RUN set -eux ; \
     apt-mark manual bash ca-certificates curl media-types netbase supervisor tzdata > /dev/null ; \
     find /usr/local -type f \( -executable -o -name '*.so*' \) -exec ldd '{}' ';' 2>/dev/null \
         | awk '/=>/ { so = $(NF-1); if (index(so, "/usr/local/") == 1) next; gsub("^/(usr/)?", "", so); printf "*%s\n", so }' \
-        | sort -u | xargs -r dpkg-query --search 2>/dev/null | cut -d: -f1 | sort -u \
-        | xargs -r apt-mark manual > /dev/null ; \
+        | sort -u | xargs -r dpkg-query --search 2>/dev/null \
+        | awk -F': ' '!/^diversion / { n = split($1, p, ", "); for (i = 1; i <= n; i++) print p[i] }' \
+        | sort -u | xargs -r apt-mark manual > /dev/null ; \
     apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false ; \
     # Fail the build if build tooling survived, or if the purge took anything PHP, \
     # FrankenPHP or supervisord needs ("! cmd" would not stop set -e, hence the ifs). \
