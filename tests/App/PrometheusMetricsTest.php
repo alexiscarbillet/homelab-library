@@ -17,9 +17,9 @@ class PrometheusMetricsTest extends AppTestCase
 
     public function test_metrics_are_public_and_use_prometheus_exposition_format(): void
     {
+        $client = static::createClient();
         UserFactory::createOne(['username' => 'privateInventoryUser']);
 
-        $client = static::createClient();
         $response = $client->request(Request::METHOD_GET, '/metrics');
 
         $this->assertResponseIsSuccessful();
