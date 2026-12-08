@@ -30,6 +30,12 @@ echo "**** 2/9 - Create the symbolic link for the /uploads folder ****"
 	rm -r /app/public/public/uploads && \
 	ln -s /uploads /app/public/public/uploads
 
+if [ ! -w /app/public ]; then
+	# Read-only root filesystem (homelab: readOnlyRootFilesystem): .env.local would only copy
+	# the container environment, which Symfony already reads ahead of .env (whose defaults
+	# match the ones below).
+	echo "**** 3/9 - Read-only root filesystem, settings come from the environment ****"
+else
 echo "**** 3/9 - Setting env variables ****"
 rm -rf /app/public/.env.local
 touch /app/public/.env.local
@@ -51,6 +57,7 @@ echo "DB_PASSWORD=${DB_PASSWORD:-}" >> "/app/public/.env.local"
 echo "DB_VERSION=${DB_VERSION:-}" >> "/app/public/.env.local"
 
 echo "CORS_ALLOW_ORIGIN=${CORS_ALLOW_ORIGIN:-'^https?://(localhost|127\.0\.0\.1)(:[0-9]+)?$'}" >> "/app/public/.env.local"
+fi
 
 if [ "$(id -u)" -eq 0 ]; then
 	echo "**** 4/9 - Create user and use PUID/PGID ****"
