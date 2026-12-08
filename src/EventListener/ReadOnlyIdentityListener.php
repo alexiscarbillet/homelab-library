@@ -100,7 +100,7 @@ final readonly class ReadOnlyIdentityListener
             return;
         }
 
-        $this->denials->record('read_only', $route, $identity);
+        $this->denials->record('forbidden', $route, $identity);
         $request->attributes->set(AuthzDenialRecorder::RECORDED_ATTRIBUTE, true);
 
         if (str_starts_with($request->getPathInfo(), '/api')) {
@@ -128,7 +128,7 @@ final readonly class ReadOnlyIdentityListener
         $identity = $request->attributes->get(IdentityMode::REQUEST_ATTRIBUTE);
         $request->attributes->set(AuthzDenialRecorder::RECORDED_ATTRIBUTE, true);
         $this->denials->record(
-            'role',
+            'forbidden',
             (string) $request->attributes->get('_route', ''),
             $identity instanceof CertificateIdentity ? $identity : null
         );

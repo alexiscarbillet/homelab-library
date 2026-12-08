@@ -1,0 +1,61 @@
+# Homelab addition (no upstream counterpart). Run by hand (Actions > homelab-composer-update)
+# when the security checker reports advisories and no PHP is at hand: it moves the given
+# packages to the given versions (composer.json keeps exact pins), updates composer.lock and
+# pushes the result to the branch composer-update/<run id> for review. That push is made with
+# the workflow token, so it starts no CI: open a pull request from the branch; CI runs when
+# it is merged (push to main) or when the branch is pushed again by a person.
+name: homelab-composer-update
+
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "Space-separated package:version list, e.g. symfony/routing:8.1.12"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: true
+      - uses: shivammathur/setup-php@2.40.0
+        with:
+          php-version: "8.6"
+          extensions: intl, gd, zip, curl, sockets, mbstring, pdo_pgsql, pdo_mysql
+          tools: composer
+      - name: Validate the package list
+        env:
+          PACKAGES: ${{ inputs.packages }}
+        run: |
+          for spec in $PACKAGES; do
+            if ! printf '%s\n' "$spec" | grep -Eq '^[a-z0-9_.-]+/[a-z0-9_.-]+:v?[0-9][0-9A-Za-z.-]*$'; then
+              echo "::error::not a package:version: $spec"; exit 1
+            fi
+          done
+      - name: Update composer.json and composer.lock
+        env:
+          PACKAGES: ${{ inputs.packages }}
+        run: |
+          # shellcheck disable=SC2086 # one argument per package:version
+          composer require $PACKAGES --update-with-all-dependencies --no-scripts --no-interaction --no-audit
+          composer audit --locked || true
+          git diff --stat
+      - name: Push the branch
+        env:
+          PACKAGES: ${{ inputs.packages }}
+          BRANCH: composer-update/${{ github.run_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git commit -am "Update $PACKAGES"
+          git push origin "$BRANCH"
+          echo "Open a pull request from $BRANCH: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/$BRANCH?expand=1" >> "$GITHUB_STEP_SUMMARY"

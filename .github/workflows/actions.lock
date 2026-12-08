@@ -13,6 +13,9 @@ workflows:
         - 'docker/setup-buildx-action@v4.4.1'
         - 'geekyeggo/delete-artifact@v6.0.0'
         - 'symfonycorp/security-checker-action@v5'
+    '.github/workflows/homelab-composer-update.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'shivammathur/setup-php@2.40.0'
     '.github/workflows/homelab-publish.yml':
         - 'actions/attest-build-provenance@v4.2.2'
         - 'actions/checkout@v7.0.1'
@@ -79,6 +82,11 @@ dependencies:
         commit: 'sha1-176a747ab7e287e3ff4787bf8a148716375ca118'
         owner_id: 1429781
         repo_id: 258660849
+    'shivammathur/setup-php@2.40.0':
+        ref: '2.40.0'
+        commit: 'sha1-eb7c497e18156a6bbabfef1d3a82760b9eda3962'
+        owner_id: 1571086
+        repo_id: 206578964
     'symfonycorp/security-checker-action@v5':
         ref: 'v5'
         commit: 'sha1-258311ef7ac571f1310780ef3d79fc5abef642b5'

@@ -11,7 +11,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Counts a refused request and logs it, for the AppAuthorizationDenied alert.
  *
- * Same labels and log line as the other lab apps: reason (read_only, role, no_identity),
+ * Same labels and log line as the other lab apps: reason (forbidden),
  * action (the route), user and role (from the certificate).
  */
 final readonly class AuthzDenialRecorder

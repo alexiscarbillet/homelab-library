@@ -45,7 +45,7 @@ class PrometheusMetricsController extends AbstractController
             '# HELP homelab_inventory_users Number of registered users.',
             '# TYPE homelab_inventory_users gauge',
             'homelab_inventory_users ' . (int) $connection->fetchOne('SELECT COUNT(*) FROM koi_user'),
-            '# HELP homelab_authz_denied_total Requests refused because the person lacked the right (reason: read_only, role).',
+            '# HELP homelab_authz_denied_total Requests refused because the person lacked the right (reason: forbidden).',
             '# TYPE homelab_authz_denied_total counter',
         ];
 

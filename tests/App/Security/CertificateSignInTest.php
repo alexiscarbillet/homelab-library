@@ -92,8 +92,8 @@ class CertificateSignInTest extends AppTestCase
         $this->assertResponseStatusCodeSame(403);
 
         $metrics = $this->metrics();
-        $this->assertStringContainsString('homelab_authz_denied_total{reason="read_only",action="app_collection_add",user="bob",role="member"} 2', $metrics);
-        $this->assertStringContainsString('homelab_authz_denied_total{reason="role",action="app_admin_index",user="bob",role="member"} 1', $metrics);
+        $this->assertStringContainsString('homelab_authz_denied_total{reason="forbidden",action="app_collection_add",user="bob",role="member"} 2', $metrics);
+        $this->assertStringContainsString('homelab_authz_denied_total{reason="forbidden",action="app_admin_index",user="bob",role="member"} 1', $metrics);
     }
 
     public function test_member_can_still_search(): void
