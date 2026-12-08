@@ -56,6 +56,10 @@ RUN set -eux ; \
     chmod -R g=u /app/public/var /uploads /data /config ; \
     chmod g=u /app/public /app/public/config ; \
     chmod +x /app/public/docker/entrypoint.sh ; \
+    # The base image grants cap_net_bind_service to frankenphp; the homelab pod \
+    # drops every capability (it listens on 8080), and exec of a binary asking \
+    # for a capability outside the bounding set fails with EPERM. \
+    setcap -r /usr/local/bin/frankenphp ; \
     mkdir /run/php ; \
     # Add PHP config files \
     cp /app/public/docker/php.ini /usr/local/etc/php/conf.d/php.ini
