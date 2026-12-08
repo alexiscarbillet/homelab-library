@@ -46,15 +46,17 @@ RUN set -eux ; \
     # for a capability outside the bounding set fails with EPERM. \
     setcap -r /usr/local/bin/frankenphp ; \
     # Clean up. The base image keeps $PHPIZE_DEPS (gcc, g++, make, autoconf, \
-    # libc6-dev...) for compiling extensions; nothing at runtime needs a compiler, \
-    # and libc6-dev pulls in linux-libc-dev, ~1,100 kernel-header findings in Trivy. \
+    # libc6-dev...) for compiling extensions; nothing at runtime needs a compiler. \
+    # linux-libc-dev (kernel headers, ~1,100 Trivy findings) is marked manual in the \
+    # base image, so autoremove keeps it: purge it by name. \
     apt-get purge -y git gnupg2 unzip ; \
     apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false \
-        autoconf dpkg-dev file g++ gcc libc6-dev make pkg-config re2c ; \
+        autoconf dpkg-dev file g++ gcc libc6-dev linux-libc-dev make pkg-config re2c ; \
     apt-get autoremove -y ; \
     # Fail the build if the compiler survived, or if the purge took a library PHP \
     # or FrankenPHP links against ("! cmd" would not stop set -e, hence the ifs). \
     if command -v gcc ; then echo "gcc is still installed" ; exit 1 ; fi ; \
+    if dpkg -s linux-libc-dev >/dev/null 2>&1 ; then echo "linux-libc-dev is still installed" ; exit 1 ; fi ; \
     if ldd /usr/local/bin/frankenphp "$(php -r 'echo ini_get("extension_dir");')"/*.so | grep 'not found' ; then exit 1 ; fi ; \
     for m in opcache pdo_pgsql pdo_mysql intl gd zip curl sockets mbstring openssl sodium ; do \
         php -m | grep -qix "$m" || php -m | grep -qix "zend $m" || { echo "missing PHP module $m" ; exit 1 ; } ; \
