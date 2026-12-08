@@ -10,6 +10,7 @@ use App\Repository\UserRepository;
 use App\Service\DefaultLibraryCollections;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -44,6 +45,9 @@ final class CertificateAuthenticator extends AbstractAuthenticator
      */
     private ?CertificateIdentity $lastIdentity = null;
 
+    /** Whether authenticate() just created the account (see onAuthenticationSuccess). */
+    private bool $created = false;
+
     public function __construct(
         private readonly IdentityMode $identityMode,
         private readonly UserRepository $userRepository,
@@ -64,6 +68,7 @@ final class CertificateAuthenticator extends AbstractAuthenticator
     public function authenticate(Request $request): Passport
     {
         $this->lastIdentity = null;
+        $this->created = false;
         $identity = $this->identityMode->identityFrom($request);
         if (!$identity instanceof CertificateIdentity) {
             throw new CustomUserMessageAuthenticationException('A household certificate (OU=admin or OU=member) is required.');
@@ -103,6 +108,14 @@ final class CertificateAuthenticator extends AbstractAuthenticator
     #[\Override]
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
+        // The new account's default collections get their cached counters when this response
+        // ends (RefreshCachedValuesQueueListener); pages render them, so load the page again.
+        if ($this->created && $request->isMethodSafe() && !str_starts_with($request->getPathInfo(), '/api')) {
+            $this->created = false;
+
+            return new RedirectResponse($request->getRequestUri());
+        }
+
         return null;
     }
 
@@ -147,6 +160,7 @@ final class CertificateAuthenticator extends AbstractAuthenticator
             $manager->persist($user);
             $this->defaultLibraryCollections->createFor($user);
             $manager->flush();
+            $this->created = true;
         } elseif (!$user->isAdmin()) {
             $user->addRole(RoleEnum::ROLE_ADMIN);
             $manager->flush();

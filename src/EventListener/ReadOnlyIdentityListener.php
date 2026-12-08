@@ -109,7 +109,13 @@ final readonly class ReadOnlyIdentityListener
             return;
         }
 
-        throw new AccessDeniedHttpException('Members can only read the library.');
+        // A response, not an exception: AccessDeniedListener turns AccessDeniedHttpException
+        // into a 404, and a member should learn the page exists but is not theirs to change.
+        $event->setResponse(new Response(
+            'Members can only read the library.',
+            Response::HTTP_FORBIDDEN,
+            ['Content-Type' => 'text/plain; charset=utf-8']
+        ));
     }
 
     #[AsEventListener(event: KernelEvents::EXCEPTION, priority: 16)]

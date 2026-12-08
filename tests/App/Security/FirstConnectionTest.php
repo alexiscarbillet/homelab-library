@@ -61,9 +61,12 @@ class FirstConnectionTest extends AppTestCase
             ->findBy(['owner' => $user], ['title' => 'ASC'])
         ;
 
+        // ORDER BY title depends on the collation (GBA/GameCube swap between databases).
+        $titles = array_map(static fn($collection): ?string => $collection->getTitle(), $collections);
+        sort($titles);
         $this->assertSame(
             ['DS Games', 'Ebooks', 'GBA Games', 'GameCube Games', 'Nintendo Switch Games', 'PSP Games', 'Wii Games'],
-            array_map(static fn($collection): ?string => $collection->getTitle(), $collections)
+            $titles
         );
     }
 

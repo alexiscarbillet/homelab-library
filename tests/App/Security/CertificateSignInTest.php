@@ -59,8 +59,11 @@ class CertificateSignInTest extends AppTestCase
 
     public function test_admin_certificate_creates_an_admin_account(): void
     {
+        // The visit that creates the account loads the page again (cached counters).
         $this->as('admin', 'alice', Request::METHOD_GET, '/admin');
+        $this->assertResponseRedirects('/admin');
 
+        $this->as('admin', 'alice', Request::METHOD_GET, '/admin');
         $this->assertResponseIsSuccessful();
         $user = $this->user('alice');
         $this->assertNotNull($user);
@@ -82,14 +85,16 @@ class CertificateSignInTest extends AppTestCase
 
     public function test_member_changes_are_refused_and_counted(): void
     {
+        $this->ownerSignsIn();
         $this->as('member', 'bob', Request::METHOD_GET, '/collections/add');
         $this->assertResponseStatusCodeSame(403);
 
         $this->as('member', 'bob', Request::METHOD_POST, '/collections/add');
         $this->assertResponseStatusCodeSame(403);
 
+        // Koillection answers 404 to refused pages (AccessDeniedListener); still counted.
         $this->as('member', 'bob', Request::METHOD_GET, '/admin');
-        $this->assertResponseStatusCodeSame(403);
+        $this->assertContains($this->client->getResponse()->getStatusCode(), [403, 404]);
 
         $metrics = $this->metrics();
         $this->assertStringContainsString('homelab_authz_denied_total{reason="forbidden",action="app_collection_add",user="bob",role="member"} 2', $metrics);
@@ -98,6 +103,7 @@ class CertificateSignInTest extends AppTestCase
 
     public function test_member_can_still_search(): void
     {
+        $this->ownerSignsIn();
         $this->as('member', 'bob', Request::METHOD_GET, '/search');
 
         $this->assertResponseIsSuccessful();
@@ -131,12 +137,15 @@ class CertificateSignInTest extends AppTestCase
         $_SERVER['DEV_IDENTITY'] = 'admin:alice';
 
         $this->client->request(Request::METHOD_GET, '/collections');
+        $this->assertResponseRedirects('/collections');
 
+        $this->client->request(Request::METHOD_GET, '/collections');
         $this->assertResponseIsSuccessful();
     }
 
     public function test_password_pages_are_gone(): void
     {
+        $this->ownerSignsIn();
         $this->as('admin', 'alice', Request::METHOD_GET, '/first-connection');
         $this->assertResponseStatusCodeSame(404);
 
@@ -149,6 +158,7 @@ class CertificateSignInTest extends AppTestCase
 
     public function test_metrics_only_on_the_metrics_listener(): void
     {
+        $this->ownerSignsIn();
         $this->as('admin', 'alice', Request::METHOD_GET, '/metrics');
         $this->assertResponseStatusCodeSame(404);
 
@@ -160,6 +170,15 @@ class CertificateSignInTest extends AppTestCase
         $this->client->request(Request::METHOD_GET, '/healthz');
 
         $this->assertResponseIsSuccessful();
+    }
+
+    /**
+     * First visit of the owner: creates the account (and is answered with a reload).
+     */
+    private function ownerSignsIn(): void
+    {
+        $this->as('admin', 'alice', Request::METHOD_GET, '/collections');
+        $this->assertResponseRedirects('/collections');
     }
 
     private function as(string $role, string $name, string $method, string $uri): void

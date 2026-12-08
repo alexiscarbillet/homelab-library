@@ -20,7 +20,8 @@ class PrometheusMetricsTest extends AppTestCase
         $client = static::createClient();
         UserFactory::createOne(['username' => 'privateInventoryUser']);
 
-        $response = $client->request(Request::METHOD_GET, '/metrics');
+        $client->request(Request::METHOD_GET, '/metrics');
+        $response = $client->getResponse();
 
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('content-type', 'text/plain; version=0.0.4; charset=utf-8');
