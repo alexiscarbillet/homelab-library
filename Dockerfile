@@ -41,9 +41,25 @@ RUN set -eux ; \
     # Dump translation files for javascript \
     cd /app/public ; \
     php bin/console app:translations:dump ; \
-    # Clean up \
+    # The base image grants cap_net_bind_service to frankenphp; the homelab pod \
+    # drops every capability (it listens on 8080), and exec of a binary asking \
+    # for a capability outside the bounding set fails with EPERM. \
+    setcap -r /usr/local/bin/frankenphp ; \
+    # Clean up. The base image keeps $PHPIZE_DEPS (gcc, g++, make, autoconf, \
+    # libc6-dev...) for compiling extensions; nothing at runtime needs a compiler, \
+    # and libc6-dev pulls in linux-libc-dev, ~1,100 kernel-header findings in Trivy. \
     apt-get purge -y git gnupg2 unzip ; \
+    apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false \
+        autoconf dpkg-dev file g++ gcc libc6-dev make pkg-config re2c ; \
     apt-get autoremove -y ; \
+    # Fail the build if the compiler survived, or if the purge took a library PHP \
+    # or FrankenPHP links against ("! cmd" would not stop set -e, hence the ifs). \
+    if command -v gcc ; then echo "gcc is still installed" ; exit 1 ; fi ; \
+    if ldd /usr/local/bin/frankenphp "$(php -r 'echo ini_get("extension_dir");')"/*.so | grep 'not found' ; then exit 1 ; fi ; \
+    for m in opcache pdo_pgsql pdo_mysql intl gd zip curl sockets mbstring openssl sodium ; do \
+        php -m | grep -qix "$m" || php -m | grep -qix "zend $m" || { echo "missing PHP module $m" ; exit 1 ; } ; \
+    done ; \
+    frankenphp version ; \
     apt-get clean ; \
     rm -rf /var/lib/apt/lists/* ; \
     rm -rf /usr/local/bin/composer ; \
@@ -57,10 +73,6 @@ RUN set -eux ; \
     chmod -R g=u /app/public/var /uploads /data /config ; \
     chmod g=u /app/public /app/public/config ; \
     chmod +x /app/public/docker/entrypoint.sh ; \
-    # The base image grants cap_net_bind_service to frankenphp; the homelab pod \
-    # drops every capability (it listens on 8080), and exec of a binary asking \
-    # for a capability outside the bounding set fails with EPERM. \
-    setcap -r /usr/local/bin/frankenphp ; \
     mkdir /run/php ; \
     # Add PHP config files \
     cp /app/public/docker/php.ini /usr/local/etc/php/conf.d/php.ini
