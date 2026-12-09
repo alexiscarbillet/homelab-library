@@ -22,6 +22,8 @@ RUN set -eux ; \
     # HtmlScraper fetches with the HTTP client (same private-network block), so \
     # scrapers no longer render JavaScript. Dockerfile.dev keeps it for the browser tests. \
     apt-get update -qq ; \
+    # Debian security fixes newer than the base image (Trivy: ~30 fixable findings). \
+    apt-get upgrade -qqy --no-install-recommends ; \
     apt-get install -qqy --no-install-recommends \
     curl \
     gnupg2 \
