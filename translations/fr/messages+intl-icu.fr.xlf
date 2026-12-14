@@ -601,12 +601,6 @@
         <target>Outils</target>
       </segment>
     </unit>
-    <unit id="LSyzK7f" name="btn.export_sql">
-      <segment state="translated">
-        <source>SQL</source>
-        <target>SQL</target>
-      </segment>
-    </unit>
     <unit id="Jd.jsk." name="btn.export_images">
       <segment state="translated">
         <source>Images</source>
@@ -3237,7 +3231,7 @@
     </unit>
     <unit id="nCc714I" name="message.app_logo_format">
       <segment state="translated">
-        <source>Square PNG, JPEG or WebP, at least 512×512 px.</source>
+        <source>Square PNG, JPEG or WebP, recommended 512×512 px or more.</source>
         <target>PNG, JPEG ou WebP carrés, au moins 512×512 px.</target>
       </segment>
     </unit>
