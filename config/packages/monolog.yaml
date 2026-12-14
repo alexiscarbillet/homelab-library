@@ -60,7 +60,15 @@ when@prod:
         path: php://stderr
         level: info
         formatter: monolog.formatter.json
-        channels: [ "!event", "!doctrine", "!console", "!deprecation" ]
+        channels: [ "!event", "!doctrine", "!console", "!deprecation", "!request" ]
+      # The "request" channel logs every matched route at info, mostly health checks and scrapes:
+      # only its warnings and errors.
+      structured_stderr_request:
+        type: stream
+        path: php://stderr
+        level: warning
+        formatter: monolog.formatter.json
+        channels: [ "request" ]
       deprecation:
         type: stream
         channels: [ deprecation ]
