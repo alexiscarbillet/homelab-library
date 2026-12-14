@@ -11,7 +11,7 @@
             {{ include('App/_partials/_meta.html.twig') }}
         {% endblock %}
 
-        <link rel="manifest" href="{{ path('app_manifest') }}">
+        <link rel="manifest" href="{{ path('app_manifest') }}" crossorigin="use-credentials">
 
         {% set hasAppLogo = appLogo(512) is not null %}
         {% for size in [16, 32, 48, 72, 128, 192] %}
