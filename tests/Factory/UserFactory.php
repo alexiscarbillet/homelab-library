@@ -20,7 +20,8 @@ final class UserFactory extends \Zenstruck\Foundry\Persistence\PersistentObjectF
     protected function defaults(): array|callable
     {
         return [
-            'username' => self::faker()->unique()->word(),
+            // A word can be one letter ("a"), which the username rule (2 to 32 characters) refuses.
+            'username' => self::faker()->unique()->lexify('user_????????'),
             'email' => self::faker()->unique()->email(),
             'plainPassword' => 'Password1!',
             'enabled' => true,
