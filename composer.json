@@ -16,7 +16,7 @@
         "ext-json": "*",
         "api-platform/core": "5.0.13",
         "brianium/paratest": "7.31.0",
-        "chrome-php/chrome": "1.17.0",
+        "chrome-php/chrome": "1.17.1",
         "composer/semver": "3.6.0",
         "doctrine/dbal": "4.6.0",
         "doctrine/doctrine-bundle": "3.4.2",
