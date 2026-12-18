@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fcef297abdfe0f433bee2771d5635772",
+    "content-hash": "3120f3263b515f2a6677a777f7008a0f",
     "packages": [
         {
             "name": "api-platform/core",
@@ -322,16 +322,16 @@
         },
         {
             "name": "chrome-php/chrome",
-            "version": "v1.17.0",
+            "version": "v1.17.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/chrome-php/chrome.git",
-                "reference": "8e4f124286c6be40779bce0fd283d8b906d54f18"
+                "reference": "d5b7fcc1fcd4498de3fbdf1418d2730763ddede5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/chrome-php/chrome/zipball/8e4f124286c6be40779bce0fd283d8b906d54f18",
-                "reference": "8e4f124286c6be40779bce0fd283d8b906d54f18",
+                "url": "https://api.github.com/repos/chrome-php/chrome/zipball/d5b7fcc1fcd4498de3fbdf1418d2730763ddede5",
+                "reference": "d5b7fcc1fcd4498de3fbdf1418d2730763ddede5",
                 "shasum": ""
             },
             "require": {
@@ -390,9 +390,10 @@
             ],
             "support": {
                 "issues": "https://github.com/chrome-php/chrome/issues",
-                "source": "https://github.com/chrome-php/chrome/tree/v1.17.0"
+                "source": "https://github.com/chrome-php/chrome/tree/v1.17.1"
             },
-            "time": "2026-12-01T21:18:43+00:00"
+            "time": "2026-12-11T04:24:40+00:00",
+            "published-time": "2026-12-11T04:25:19+00:00"
         },
         {
             "name": "chrome-php/wrench",
@@ -454,7 +455,8 @@
                 "issues": "https://github.com/chrome-php/wrench/issues",
                 "source": "https://github.com/chrome-php/wrench/tree/v1.10.0"
             },
-            "time": "2026-12-01T20:58:49+00:00"
+            "time": "2026-12-01T20:58:49+00:00",
+            "published-time": "2026-12-01T20:59:16+00:00"
         },
         {
             "name": "composer/semver",
